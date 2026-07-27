@@ -1,92 +1,60 @@
-const express = require("express");
+require('dotenv').config();
+
+const express = require('express');
+const path = require('path');
+const session = require('express-session');
+const flash = require('express-flash');
+const methodOverride = require('method-override');
+const morgan = require('morgan');
+
+const connectDB = require('./config/db');
+const indexRoutes = require('./routes/index');
+const taskRoutes = require('./routes/tasks');
+const { notFound, errorHandler } = require('./middleware/errorHandler');
 
 const app = express();
-const path = require("path");
-const port = 3000;
-const fs = require("fs");
+const PORT = process.env.PORT || 3000;
 
+/* ─── Database ───────────────────────────────────────────────────────── */
+connectDB();
+
+/* ─── View Engine ────────────────────────────────────────────────────── */
+app.set('view engine', 'ejs');
+app.set('views', path.join(__dirname, 'views'));
+
+/* ─── Middleware ──────────────────────────────────────────────────────── */
+app.use(morgan('dev'));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-app.use(express.static(path.join(__dirname, "public")));
-app.set("view engine", "ejs");
-
-app.get("/", (req, res) => {
-  fs.readdir(`./files`, function (err, files) {
-    res.render("index", { files: files });
-  });
-});
-
-
-
-app.get("/file/:filename", (req, res) => {
-  fs.readFile(
-    `./files/${req.params.filename}`,
-    "utf-8",
-    function (err, filedata) {
-      res.render("show", {filename:req.params.filename, filedata: filedata});
-    },
-  );
-});
-
-app.get("/edit/:filename", (req, res) => {
- 
-      res.render("edit", {filename:req.params.filename,});
-    
-  
-});
-
-app.post("/edit", (req, res) => {
-  fs.rename(`./files/${req.body.oldtitle}`, `./files/${req.body.newtitle}`, function (err) {
-    if (err) {
-      console.log(err);
-    } else {
-      res.redirect("/");
-    }
+app.use(express.static(path.join(__dirname, 'public')));
+app.use(methodOverride('_method'));
+app.use(
+  session({
+    secret: process.env.SESSION_SECRET || 'donedesk-dev-secret',
+    resave: false,
+    saveUninitialized: false,
+    cookie: { maxAge: 60 * 60 * 1000 }, // 1 hour
   })
-   
+);
+app.use(flash());
+
+// Make flash messages available in all templates
+app.use((req, res, next) => {
+  res.locals.success = req.flash('success');
+  res.locals.error = req.flash('error');
+  res.locals.currentPath = req.path;
+  next();
 });
 
+/* ─── Routes ─────────────────────────────────────────────────────────── */
+app.use('/', indexRoutes);
+app.use('/tasks', taskRoutes);
 
-app.post("/create", (req, res) => {
-  fs.writeFile(
-    `./files/${req.body.title.split(" ").join("")}.txt`,
-    req.body.details,
-    function (err) {
-      if (err) {
-        console.log(err);
-      } else {
-        res.redirect("/");
-      }
-    },
-  );
+/* ─── Error Handling ─────────────────────────────────────────────────── */
+app.use(notFound);
+app.use(errorHandler);
+
+/* ─── Start Server ───────────────────────────────────────────────────── */
+app.listen(PORT, () => {
+  console.log(`🚀 DoneDesk running at http://localhost:${PORT}`);
 });
-
-// app.get("/profile/:username", (req, res) => {
-//   res.send(`welcome, ${req.params.username}`);
-// });
-
-// app.get("/profile/:username/:age", (req, res) => {
-//   // res.send(req.params);
-//   res.send(`welcome, ${req.params.username} of age ${req.params.age}`);
-// });
-
-app.listen(port, () => {
-  console.log(`Example app listening on port ${port}`);
-});
-
-// fs.writeFile("hey.txt", "hii how are you", function (err) {
-//   if (err) console.error(err);
-//   else console.log("done");
-// });
-// fs.appendFile("hey.txt", " badhiya badhiya", function (err) {
-//   if (err) console.error(err);
-//   else console.log("kiya");
-// });
-// fs.unlink("hey.txt", function (err) {
-//   if (err) console.error(err);
-//   else console.log("file removed");
-// });
-// fs.rm("D:/Backend/FirstBackend/copy", { recursive: true }, function (err) {
-//   if (err) console.error(err);
-//   else console.log("folder removed");
-// });

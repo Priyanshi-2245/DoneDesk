@@ -1,21 +1,32 @@
 {
-  "name": "newbackend",
+  "name": "donedesk",
   "version": "1.0.0",
-  "description": "",
-  "main": "script.js",
+  "description": "DoneDesk — A modern, full-stack task management dashboard built with Node.js, Express, MongoDB, and EJS.",
+  "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "node script.js",
-    "dev": "nodemon script.js"
+    "start": "node index.js",
+    "dev": "nodemon index.js"
   },
-  "keywords": [],
-  "author": "Priyanshi jhariya",
-  "license": "ISC",
+  "keywords": [
+    "task-manager",
+    "express",
+    "mongodb",
+    "ejs",
+    "tailwindcss",
+    "fullstack"
+  ],
+  "author": "Priyanshi Jhariya",
+  "license": "MIT",
   "type": "commonjs",
   "dependencies": {
-    "cookie-parser": "^1.4.7",
-    "ejs": "^6.0.1",
-    "express": "^5.2.1"
+    "dotenv": "^16.4.7",
+    "ejs": "^3.1.10",
+    "express": "^4.21.2",
+    "express-flash": "^0.0.2",
+    "express-session": "^1.18.1",
+    "mongoose": "^8.12.1",
+    "method-override": "^3.0.0",
+    "morgan": "^1.10.0"
   },
   "devDependencies": {
     "nodemon": "^3.1.14"

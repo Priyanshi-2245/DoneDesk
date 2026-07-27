@@ -1,0 +1,31 @@
+    </main>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div class="modal-overlay" id="delete-modal">
+    <div class="modal">
+      <div class="modal-icon">⚠️</div>
+      <h3 class="modal-title">Delete Task</h3>
+      <p class="modal-text">
+        Are you sure you want to delete "<strong id="delete-task-title"></strong>"? This action cannot be undone.
+      </p>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" id="delete-cancel">Cancel</button>
+        <form id="delete-form" method="POST" style="display:inline">
+          <button type="submit" class="btn btn-danger">Delete</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading Overlay -->
+  <div class="loading-overlay" id="loading-overlay">
+    <div class="loading-box">
+      <div class="spinner"></div>
+      <span>Loading…</span>
+    </div>
+  </div>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>

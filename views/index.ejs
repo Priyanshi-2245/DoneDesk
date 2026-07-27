@@ -1,71 +1,226 @@
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Document</title>
-    <!-- <link rel="stylesheet" href="/stylesheets/style.css" /> -->
-    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-  </head>
-  <body>
-    <div class="main w-full min-h-screen bg-zinc-900">
-      <div class="form px-10 py-10 text-white">
-        <form action="/create" method="post">
-        <input
-          class="block px-5 py-2 w-full rounded-md outline-enon bg-zinc-800"
-          type="text"
-          placeholder="Title goes here"
-          name="title"
-        />
-        <textarea
-          class="block px-5 mt-2 py-2 w-full rounded-md outline-none bg-zinc-800 resize-none"
-          placeholder="write your task details"
-          name="details"
-        ></textarea>
-        <input
-          class="mt-2 px-5 mt-2 py-2 bg-blue-500 rounded-md"
-          type="submit"
-          value="create task"
-        />
-        </form>
-      </div>
-      <div class="tasks flex gap-3 flex-wrap px-10 ">
-        <% if (files.length > 0) { %>
-    <% files.forEach(function(val) { %>
-       <div class="task  w-72 px-3 py-4 rounded-md bg-zinc-800 text-white tracking-tighter ">
-            <h1 class="text-3xl "><%= val%></h1>
-            <div class="flex w-full justify-between items-center mg-3  ">
-<a class="text-blue-500 inline-block mg-3" href="/file/<%= val %>">read more</a>
-            <a class="text-zinc-500 inline-block 
-            <a class="text-zinc-500 inline-block 
-            " href="/edit/<%= val %>">edit file name</a></div>
-            
+<% const pageTitle = 'Dashboard' %>
+<%- include('partials/header') %>
 
-        </div>
+<!-- Page Header -->
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Dashboard</h1>
+    <p class="page-subtitle">
+      <% if (stats.total === 0) { %>
+        Get started by creating your first task
+      <% } else { %>
+        You have <strong><%= stats.pending %></strong> pending task<%= stats.pending !== 1 ? 's' : '' %>
+      <% } %>
+    </p>
+  </div>
+  <div class="header-actions">
+    <a href="/tasks/create" class="btn btn-primary">＋ New Task</a>
+  </div>
+</div>
+
+<!-- Stats Cards -->
+<div class="stats-grid">
+  <div class="stat-card total">
+    <div class="stat-icon">📋</div>
+    <div class="stat-value"><%= stats.total %></div>
+    <div class="stat-label">Total Tasks</div>
+  </div>
+  <div class="stat-card completed">
+    <div class="stat-icon">✅</div>
+    <div class="stat-value"><%= stats.completed %></div>
+    <div class="stat-label">Completed</div>
+  </div>
+  <div class="stat-card pending">
+    <div class="stat-icon">⏳</div>
+    <div class="stat-value"><%= stats.pending %></div>
+    <div class="stat-label">Pending</div>
+  </div>
+  <div class="stat-card high-priority">
+    <div class="stat-icon">🔴</div>
+    <div class="stat-value"><%= stats.highPriority %></div>
+    <div class="stat-label">High Priority</div>
+  </div>
+  <div class="stat-card overdue">
+    <div class="stat-icon">⏰</div>
+    <div class="stat-value"><%= stats.overdue %></div>
+    <div class="stat-label">Overdue</div>
+  </div>
+</div>
+
+<!-- Recent Activity -->
+<% if (recentActivity && recentActivity.length > 0) { %>
+<div class="recent-activity">
+  <div class="recent-activity-title">⚡ Recent Activity</div>
+  <ul class="activity-list">
+    <% recentActivity.forEach(item => { %>
+      <li class="activity-item">
+        <span class="activity-dot <%= item.status %>"></span>
+        <span class="activity-text">
+          <strong><%= item.title %></strong> — <%= item.status === 'completed' ? 'completed' : 'updated' %>
+        </span>
+        <span class="activity-time">
+          <%
+            const ago = Math.floor((Date.now() - new Date(item.updatedAt).getTime()) / 60000);
+            if (ago < 1) { %>just now<%
+            } else if (ago < 60) { %><%= ago %>m ago<%
+            } else if (ago < 1440) { %><%= Math.floor(ago / 60) %>h ago<%
+            } else { %><%= Math.floor(ago / 1440) %>d ago<%
+            }
+          %>
+        </span>
+      </li>
     <% }) %>
-<% } else { %>
-  
-    <h1 class="text-zinc-500">No task yet</h1>
+  </ul>
+</div>
 <% } %>
-        
-        <div class="task hidden w-72 px-3 py-4 rounded-md bg-zinc-800 text-white tracking-tighter ">
-            <h1 class="text-3xl ">task here</h1>
-            <a class="text-blue-500 inline-block mg-3" href="">read more</a>
-        </div>
-        <div class="task hidden w-72 px-3 py-4 rounded-md bg-zinc-800 text-white tracking-tighter ">
-            <h1 class="text-3xl ">task here</h1>
-            <a class="text-blue-500 inline-block mg-3" href="">read more</a>
-        </div>
-        <div class="task hidden w-72 px-3 py-4 rounded-md bg-zinc-800 text-white tracking-tighter ">
-            <h1 class="text-3xl ">task here</h1>
-            <a class="text-blue-500 inline-block mg-3" href="">read more</a>
-        </div>
-        <div class="task hidden w-72 px-3 py-4 rounded-md bg-zinc-800 text-white tracking-tighter ">
-            <h1 class="text-3xl ">task here</h1>
-            <a class="text-blue-500 inline-block mg-3" href="">read more</a>
-        </div>
-       
-      </div>
+
+<!-- Toolbar -->
+<form id="filter-form" method="GET" action="/">
+  <div class="toolbar">
+    <div class="search-box">
+      <span class="icon">🔍</span>
+      <input
+        type="text"
+        id="search-input"
+        name="search"
+        placeholder="Search tasks…"
+        value="<%= query.search || '' %>"
+        autocomplete="off"
+      />
     </div>
-  </body>
-</html>
+    <select name="status" class="filter-select auto-submit" aria-label="Filter by status">
+      <option value="">All Status</option>
+      <option value="pending" <%= query.status === 'pending' ? 'selected' : '' %>>Pending</option>
+      <option value="completed" <%= query.status === 'completed' ? 'selected' : '' %>>Completed</option>
+    </select>
+    <select name="priority" class="filter-select auto-submit" aria-label="Filter by priority">
+      <option value="">All Priorities</option>
+      <option value="high" <%= query.priority === 'high' ? 'selected' : '' %>>High</option>
+      <option value="medium" <%= query.priority === 'medium' ? 'selected' : '' %>>Medium</option>
+      <option value="low" <%= query.priority === 'low' ? 'selected' : '' %>>Low</option>
+    </select>
+    <select name="sort" class="filter-select auto-submit" aria-label="Sort tasks">
+      <option value="newest" <%= query.sort === 'newest' ? 'selected' : '' %>>Newest</option>
+      <option value="oldest" <%= query.sort === 'oldest' ? 'selected' : '' %>>Oldest</option>
+      <option value="dueDate" <%= query.sort === 'dueDate' ? 'selected' : '' %>>Due Date</option>
+    </select>
+  </div>
+</form>
+
+<!-- Section Title -->
+<div class="section-title">
+  📝 Tasks
+  <% if (pagination.totalCount > 0) { %>
+    <span style="font-weight:400; color: var(--text-muted); font-size:0.85rem">
+      (<%= pagination.totalCount %> total)
+    </span>
+  <% } %>
+</div>
+
+<!-- Task Cards -->
+<div class="tasks-grid">
+  <% if (tasks.length > 0) { %>
+    <% tasks.forEach(task => { %>
+      <%
+        const isOverdue = task.status === 'pending' && task.dueDate && new Date(task.dueDate) < new Date();
+        const isCompleted = task.status === 'completed';
+      %>
+      <div class="task-card priority-<%= task.priority %> <%= isCompleted ? 'completed-task' : '' %>">
+        <div class="task-card-header">
+          <h3 class="task-title <%= isCompleted ? 'completed-text' : '' %>">
+            <%= task.title %>
+          </h3>
+        </div>
+
+        <% if (task.description) { %>
+          <p class="task-description"><%= task.description %></p>
+        <% } %>
+
+        <div class="task-meta">
+          <span class="badge badge-<%= task.priority %>">
+            <%= task.priority === 'high' ? '🔴' : task.priority === 'medium' ? '🟡' : '🟢' %>
+            <%= task.priority %>
+          </span>
+          <span class="badge badge-<%= task.status %>">
+            <%= task.status === 'completed' ? '✅' : '⏳' %>
+            <%= task.status %>
+          </span>
+          <% if (isOverdue) { %>
+            <span class="badge badge-overdue">⚠ overdue</span>
+          <% } %>
+        </div>
+
+        <div class="task-card-footer">
+          <div class="task-date <%= isOverdue ? 'overdue' : '' %>">
+            <% if (task.dueDate) { %>
+              📅 Due: <%= new Date(task.dueDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) %>
+            <% } else { %>
+              📅 No due date
+            <% } %>
+          </div>
+          <div class="task-actions">
+            <a href="/tasks/<%= task._id %>" class="btn btn-ghost btn-sm btn-icon" title="View" aria-label="View task">👁</a>
+            <a href="/tasks/<%= task._id %>/edit" class="btn btn-ghost btn-sm btn-icon" title="Edit" aria-label="Edit task">✏️</a>
+            <form method="POST" action="/tasks/<%= task._id %>/toggle?_method=PATCH" style="display:inline">
+              <button type="submit" class="btn btn-sm btn-icon <%= isCompleted ? 'btn-warning' : 'btn-success' %>" title="<%= isCompleted ? 'Mark Pending' : 'Mark Complete' %>" aria-label="Toggle status">
+                <%= isCompleted ? '↩' : '✓' %>
+              </button>
+            </form>
+            <button
+              class="btn btn-ghost btn-sm btn-icon"
+              data-delete-id="<%= task._id %>"
+              data-delete-title="<%= task.title %>"
+              title="Delete"
+              aria-label="Delete task"
+            >🗑</button>
+          </div>
+        </div>
+      </div>
+    <% }) %>
+  <% } else { %>
+    <div class="empty-state">
+      <div class="empty-icon">📭</div>
+      <h3 class="empty-title">No tasks found</h3>
+      <p class="empty-text">
+        <% if (query.search || query.status || query.priority) { %>
+          Try adjusting your filters or search query.
+        <% } else { %>
+          Create your first task to get started!
+        <% } %>
+      </p>
+      <% if (!query.search && !query.status && !query.priority) { %>
+        <a href="/tasks/create" class="btn btn-primary">＋ Create Task</a>
+      <% } else { %>
+        <a href="/" class="btn btn-ghost">Clear Filters</a>
+      <% } %>
+    </div>
+  <% } %>
+</div>
+
+<!-- Pagination -->
+<% if (pagination.totalPages > 1) { %>
+  <div class="pagination">
+    <% const buildUrl = (p) => {
+      const params = new URLSearchParams();
+      if (query.search) params.set('search', query.search);
+      if (query.status) params.set('status', query.status);
+      if (query.priority) params.set('priority', query.priority);
+      if (query.sort) params.set('sort', query.sort);
+      params.set('page', p);
+      return '/?' + params.toString();
+    } %>
+    <a href="<%= buildUrl(1) %>" class="<%= pagination.page <= 1 ? 'disabled' : '' %>" aria-label="First">«</a>
+    <a href="<%= buildUrl(Math.max(1, pagination.page - 1)) %>" class="<%= pagination.page <= 1 ? 'disabled' : '' %>" aria-label="Previous">‹</a>
+    <% for (let i = Math.max(1, pagination.page - 2); i <= Math.min(pagination.totalPages, pagination.page + 2); i++) { %>
+      <% if (i === pagination.page) { %>
+        <span class="active"><%= i %></span>
+      <% } else { %>
+        <a href="<%= buildUrl(i) %>"><%= i %></a>
+      <% } %>
+    <% } %>
+    <a href="<%= buildUrl(Math.min(pagination.totalPages, pagination.page + 1)) %>" class="<%= pagination.page >= pagination.totalPages ? 'disabled' : '' %>" aria-label="Next">›</a>
+    <a href="<%= buildUrl(pagination.totalPages) %>" class="<%= pagination.page >= pagination.totalPages ? 'disabled' : '' %>" aria-label="Last">»</a>
+  </div>
+<% } %>
+
+<%- include('partials/footer') %>

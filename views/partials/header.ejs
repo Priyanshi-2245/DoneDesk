@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="DoneDesk — A modern task management dashboard to organize, track, and complete your tasks efficiently." />
+  <title><%= typeof pageTitle !== 'undefined' ? pageTitle + ' — DoneDesk' : 'DoneDesk' %></title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <!-- Mobile Header -->
+  <div class="mobile-header">
+    <button class="hamburger" id="sidebar-open" aria-label="Open menu">☰</button>
+    <span class="mobile-logo">DoneDesk</span>
+    <div></div>
+  </div>
+
+  <!-- Sidebar Overlay -->
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+  <div class="app-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="logo">
+        <div class="logo-icon">✓</div>
+        DoneDesk
+      </div>
+      <nav>
+        <a href="/" class="nav-link <%= typeof currentPath !== 'undefined' && currentPath === '/' ? 'active' : '' %>">
+          <span class="icon">📊</span> Dashboard
+        </a>
+        <a href="/tasks/create" class="nav-link <%= typeof currentPath !== 'undefined' && currentPath === '/tasks/create' ? 'active' : '' %>">
+          <span class="icon">＋</span> New Task
+        </a>
+        <div class="nav-divider"></div>
+        <div class="nav-section-label">Quick Filters</div>
+        <a href="/?status=pending" class="nav-link">
+          <span class="icon">⏳</span> Pending
+        </a>
+        <a href="/?status=completed" class="nav-link">
+          <span class="icon">✅</span> Completed
+        </a>
+        <a href="/?priority=high" class="nav-link">
+          <span class="icon">🔴</span> High Priority
+        </a>
+        <div class="nav-divider"></div>
+        <div class="nav-section-label">Sort By</div>
+        <a href="/?sort=newest" class="nav-link">
+          <span class="icon">🕐</span> Newest
+        </a>
+        <a href="/?sort=oldest" class="nav-link">
+          <span class="icon">📅</span> Oldest
+        </a>
+        <a href="/?sort=dueDate" class="nav-link">
+          <span class="icon">⏰</span> Due Date
+        </a>
+      </nav>
+      <div class="sidebar-footer">
+        <button class="hamburger" id="sidebar-close" aria-label="Close menu" style="display:none">✕</button>
+        DoneDesk v1.0
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Toast Container -->
+      <div class="toast-container" id="toast-container">
+        <% if (typeof success !== 'undefined' && success.length > 0) { %>
+          <% success.forEach(msg => { %>
+            <div class="toast toast-success">
+              <span>✓</span>
+              <span><%= msg %></span>
+              <button class="toast-close" aria-label="Close">&times;</button>
+            </div>
+          <% }) %>
+        <% } %>
+        <% if (typeof error !== 'undefined' && error.length > 0) { %>
+          <% error.forEach(msg => { %>
+            <div class="toast toast-error">
+              <span>✕</span>
+              <span><%= msg %></span>
+              <button class="toast-close" aria-label="Close">&times;</button>
+            </div>
+          <% }) %>
+        <% } %>
+      </div>
